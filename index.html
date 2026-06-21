@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BATSU Balayan Food Hall</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f8f9fa;
+      color: #1f2937;
+      line-height: 1.6;
+    }
+
+    /* ===== COLORS ===== */
+    :root {
+      --red: #CC0000;
+      --red-dark: #990000;
+      --red-light: #FF1A1A;
+      --white: #FFFFFF;
+      --gray-50: #F9FAFB;
+      --gray-100: #F3F4F6;
+      --gray-200: #E5E7EB;
+      --gray-300: #D1D5DB;
+      --gray-400: #9CA3AF;
+      --gray-500: #6B7280;
+      --gray-600: #4B5563;
+      --gray-700: #374151;
+      --gray-800: #1F2937;
+      --gray-900: #111827;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1);
+    }
+
+    /* ===== TOP BAR ===== */
+    .top-bar {
+      background: var(--red);
+      color: var(--white);
+      text-align: center;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    .top-bar span { opacity: 0.9; }
+
+    /* ===== HEADER ===== */
+    header {
+      background: linear-gradient(135deg, var(--gray-900) 0%, #1a1a2e 100%);
+      color: var(--white);
+      padding: 40px 20px 32px;
+      text-align: center;
+      border-bottom: 4px solid var(--red);
+    }
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    header h1 .red { color: var(--red-light); }
+    header .tagline {
+      font-size: 1.05rem;
+      color: var(--gray-400);
+      margin-top: 6px;
+      font-weight: 400;
+    }
+    header .badge {
+      display: inline-block;
+      margin-top: 12px;
+      background: var(--red);
+      color: var(--white);
+      padding: 4px 18px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ===== QUICK INFO ===== */
+    .quick-info {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 24px 40px;
+      background: var(--white);
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-200);
+      font-size: 0.9rem;
+      color: var(--gray-600);
+    }
+    .quick-info i { font-style: normal; margin-right: 6px; }
+
+    /* ===== CONTAINER ===== */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ===== INTRODUCTION ===== */
+    .intro {
+      text-align: center;
+      padding: 36px 20px 24px;
+    }
+    .intro h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+    .intro p {
+      max-width: 600px;
+      margin: 10px auto 0;
+      color: var(--gray-500);
+    }
+
+    /* ===== STALL TABS ===== */
+    .stall-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 20px;
+      margin-bottom: 28px;
+    }
+    .stall-tab {
+      flex: 1;
+      max-width: 280px;
+      background: var(--white);
+      border: 2px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 14px 12px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      color: var(--gray-600);
+    }
+    .stall-tab:hover {
+      border-color: var(--gray-400);
+      background: var(--gray-50);
+    }
+    .stall-tab.active {
+      border-color: var(--red);
+      background: #fff5f5;
+      color: var(--red);
+      box-shadow: 0 0 0 1px var(--red);
+    }
+    .stall-tab .emoji {
+      font-size: 1.6rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .stall-tab .name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .stall-tab .count {
+      font-size: 0.78rem;
+      color: var(--gray-400);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .stall-tab.active .count { color: var(--red); }
+
+    /* ===== MENU SECTION ===== */
+    .stall-section { display: none; }
+    .stall-section.active { display: block; }
+
+    .stall-header {
+      padding: 20px 20px 16px;
+      border-bottom: 2px solid var(--gray-200);
+      margin-bottom: 24px;
+    }
+    .stall-header h3 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+    .stall-header p {
+      color: var(--gray-500);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    /* ===== MENU GRID ===== */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      padding-bottom: 40px;
+    }
+    .menu-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 18px 20px;
+      border: 1px solid var(--gray-200);
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .menu-card:hover {
+      border-color: var(--gray-300);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .menu-info { flex: 1; }
+    .menu-info .item-name {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--gray-800);
+    }
+    .menu-info .item-desc {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+    .menu-price {
+      background: var(--red);
+      color: var(--white);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--gray-900);
+      color: var(--gray-400);
+      padding: 36px 20px 28px;
+      margin-top: 20px;
+      text-align: center;
+      border-top: 4px solid var(--red);
+    }
+    footer .f-brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+    footer .f-brand .red { color: var(--red-light); }
+    footer .f-info {
+      max-width: 500px;
+      margin: 10px auto 0;
+      font-size: 0.88rem;
+      line-height: 1.8;
+    }
+    footer .f-info strong { color: var(--gray-300); }
+    footer .f-divider {
+      width: 60px;
+      height: 2px;
+      background: var(--red);
+      margin: 16px auto;
+      border-radius: 2px;
+    }
+    footer .f-credit {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-top: 12px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      header h1 { font-size: 1.7rem; }
+      header { padding: 28px 16px 22px; }
+      .quick-info { flex-direction: column; gap: 6px; align-items: center; padding: 12px; font-size: 0.84rem; }
+      .stall-tabs { flex-direction: column; align-items: stretch; gap: 6px; }
+      .stall-tab { max-width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+      .stall-tab .emoji { font-size: 1.3rem; margin-bottom: 0; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .menu-card { padding: 14px 16px; }
+      .intro h2 { font-size: 1.25rem; }
+    }
+    @media (min-width: 641px) and (max-width: 768px) {
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ===== ENTRANCE ANIMATION ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .stall-section.active .menu-card {
+      animation: fadeUp 0.35s ease forwards;
+      opacity: 0;
+    }
+    .stall-section.active .menu-card:nth-child(1) { animation-delay: 0.02s; }
+    .stall-section.active .menu-card:nth-child(2) { animation-delay: 0.06s; }
+    .stall-section.active .menu-card:nth-child(3) { animation-delay: 0.10s; }
+    .stall-section.active .menu-card:nth-child(4) { animation-delay: 0.14s; }
+    .stall-section.active .menu-card:nth-child(5) { animation-delay: 0.18s; }
+    .stall-section.active .menu-card:nth-child(6) { animation-delay: 0.22s; }
+    .stall-section.active .menu-card:nth-child(7) { animation-delay: 0.26s; }
+    .stall-section.active .menu-card:nth-child(8) { animation-delay: 0.30s; }
+    .stall-section.active .menu-card:nth-child(9) { animation-delay: 0.34s; }
+    .stall-section.active .menu-card:nth-child(10){ animation-delay: 0.38s; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== TOP BAR ===== -->
+  <div class="top-bar">
+    <span>🏫 BatStateU — Balayan Extension Campus</span>
+  </div>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <h1>BATSU <span class="red">Balayan</span> Food Hall</h1>
+    <p class="tagline">Three Stalls. One Campus. Your Hunger Solved.</p>
+    <span class="badge">&#9733; Student-Favorite Eatery</span>
+  </header>
+
+  <!-- ===== QUICK INFO ===== -->
+  <div class="quick-info">
+    <span><i>🕐</i> 7:00 AM – 5:00 PM (Mon–Fri)</span>
+    <span><i>📍</i> BatStateU Balayan Campus, Ground Floor</span>
+    <span><i>📞</i> Contact the Cafeteria Office</span>
+  </div>
+
+  <!-- ===== INTRO ===== -->
+  <section class="intro">
+    <h2>What's your craving today?</h2>
+    <p>
+      Three stalls, one mission: keep the campus fed. Whether you need a quick
+      merienda, a heavy lunch, or something to wash it all down — we've got you.
+    </p>
+  </section>
+
+  <!-- ===== TAB BUTTONS ===== -->
+  <div class="container">
+    <div class="stall-tabs" id="stallTabs">
+      <div class="stall-tab active" data-stall="1">
+        <span class="emoji">🍢</span>
+        <div>
+          <div class="name">Street Food Corner</div>
+          <div class="count">Classic Pinoy merienda</div>
+        </div>
+      </div>
+      <div class="stall-tab" data-stall="2">
+        <span class="emoji">🍛</span>
+        <div>
+          <div class="name">Lunch Hall</div>
+          <div class="count">Heavy meals & ulam</div>
+        </div>
+      </div>
+      <div class="stall-tab" data-stall="3">
+        <span class="emoji">🥤</span>
+        <div>
+          <div class="name">Thirst Zone</div>
+          <div class="count">Cool drinks & coffee</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STALL 1 — STREET FOOD ===== -->
+  <section class="stall-section active" id="stall1" data-stall="1">
+    <div class="container">
+      <div class="stall-header">
+        <h3>🍢 Street Food Corner</h3>
+        <p>Classic Filipino street foods — fried, skewered, and dipped in vinegar. The ultimate merienda fix.</p>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Kwek-Kwek (5 pcs)</div>
+            <div class="item-desc">Hard-boiled quail eggs, orange batter, deep-fried — with spiced vinegar dip</div>
+          </div>
+          <div class="menu-price">₱15</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Kikiam (3 sticks)</div>
+            <div class="item-desc">Flavorful fish-meat roll on a stick, fried golden — sweet & sour sauce</div>
+          </div>
+          <div class="menu-price">₱10</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Fishball (10 pcs)</div>
+            <div class="item-desc">Bouncy fish balls on bamboo skewers — your choice of sweet, spicy, or vinegar dip</div>
+          </div>
+          <div class="menu-price">₱10</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Turon (2 pcs)</div>
+            <div class="item-desc">Sweet caramelized banana with jackfruit, wrapped in lumpia wrapper — crispy crunch</div>
+          </div>
+          <div class="menu-price">₱15</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Lumpiang Shanghai (6 pcs)</div>
+            <div class="item-desc">Crispy pork spring rolls — the crowd favorite. Sweet chili dip on the side.</div>
+          </div>
+          <div class="menu-price">₱20</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STALL 2 — LUNCH ===== -->
+  <section class="stall-section" id="stall2" data-stall="2">
+    <div class="container">
+      <div class="stall-header">
+        <h3>🍛 Lunch Hall</h3>
+        <p>Hearty rice meals and ulat para sa mga gutom na estudyante. Sulit, sapat, masarap.</p>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Chicken Adobo + Rice</div>
+            <div class="item-desc">Tender chicken braised in soy sauce, vinegar, garlic, and pepper — the national dish done right</div>
+          </div>
+          <div class="menu-price">₱50</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Pork Caldereta + Rice</div>
+            <div class="item-desc">Rich tomato-based stew with pork, potatoes, carrots, bell peppers — savory and hearty</div>
+          </div>
+          <div class="menu-price">₱55</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Fried Fish + Rice</div>
+            <div class="item-desc">Pritong isda — crispy on the outside, flaky inside. Comes with rice and fresh tomato salsa</div>
+          </div>
+          <div class="menu-price">₱45</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Pinakbet + Rice</div>
+            <div class="item-desc">Ilocano vegetable medley — ampalaya, sitaw, kalabasa, okra, eggplant in shrimp paste</div>
+          </div>
+          <div class="menu-price">₱35</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Sinigang na Baboy + Rice</div>
+            <div class="item-desc">Pork in sour tamarind broth with kangkong, radish, and okra — comfort in a bowl</div>
+          </div>
+          <div class="menu-price">₱50</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Plain Rice</div>
+            <div class="item-desc">Extra rice for when one cup isn't enough</div>
+          </div>
+          <div class="menu-price">₱10</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STALL 3 — REFRESHMENTS ===== -->
+  <section class="stall-section" id="stall3" data-stall="3">
+    <div class="container">
+      <div class="stall-header">
+        <h3>🥤 Thirst Zone</h3>
+        <p>Cool down with refreshing drinks, milk teas, and coffee. Because class is better with caffeine.</p>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Fresh Lemonade</div>
+            <div class="item-desc">Real lemons squeezed daily — sweet, tangy, ice-cold. No powder, no shortcuts.</div>
+          </div>
+          <div class="menu-price">₱25</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Classic Milk Tea</div>
+            <div class="item-desc">Creamy black milk tea with chewy tapioca pearls — the student staple</div>
+          </div>
+          <div class="menu-price">₱55</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Brewed Coffee</div>
+            <div class="item-desc">Hot or iced — local coffee beans, brewed fresh. Black or with milk.</div>
+          </div>
+          <div class="menu-price">₱30</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Iced Matcha Latte</div>
+            <div class="item-desc">Japanese green tea powder whisked with fresh milk over ice — earthy and sweet</div>
+          </div>
+          <div class="menu-price">₱50</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Buko Juice</div>
+            <div class="item-desc">Fresh young coconut juice — straight from the husk. Naturally sweet & hydrating.</div>
+          </div>
+          <div class="menu-price">₱25</div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-info">
+            <div class="item-name">Chocolate Smoothie</div>
+            <div class="item-desc">Rich chocolate blended with milk and ice — dessert in a cup</div>
+          </div>
+          <div class="menu-price">₱45</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="f-brand">BATSU <span class="red">Balayan</span> Food Hall</div>
+    <div class="f-divider"></div>
+    <div class="f-info">
+      <strong>📍</strong> Ground Floor, BatStateU Balayan Extension Campus<br />
+      <strong>🕐</strong> 7:00 AM – 5:00 PM &middot; Monday to Friday<br />
+      <strong>📞</strong> For inquiries, visit the Cafeteria Office
+    </div>
+    <div class="f-credit">
+      BatStateU Balayan &bull; Good food fuels great minds.
+    </div>
+  </footer>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    (function() {
+      const tabs = document.querySelectorAll('.stall-tab');
+      const sections = document.querySelectorAll('.stall-section');
+
+      function activateStall(index) {
+        // Update tabs
+        tabs.forEach(t => t.classList.remove('active'));
+        tabs[index].classList.add('active');
+
+        // Update sections
+        sections.forEach(s => s.classList.remove('active'));
+        sections[index].classList.add('active');
+      }
+
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', function() {
+          activateStall(i);
+        });
+      });
+
+      // Keyboard navigation: 1, 2, 3
+      document.addEventListener('keydown', function(e) {
+        const key = parseInt(e.key);
+        if (key >= 1 && key <= 3) {
+          e.preventDefault();
+          activateStall(key - 1);
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>
